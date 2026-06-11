@@ -1,0 +1,42 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - "*"
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: "10.x"
+
+      - name: Publish
+        run: |
+          mkdir release
+          for runtime in osx-arm64 linux-arm linux-x64 win-x64; do
+            dotnet publish Rover.csproj \
+              --configuration Release \
+              --runtime "$runtime" \
+              --self-contained true \
+              -p:PublishSingleFile=true \
+              --output "publish/$runtime"
+
+            if [[ "$runtime" == win-* ]]; then
+              cp "publish/$runtime/Rover.exe" "release/Rover-$runtime.exe"
+            else
+              cp "publish/$runtime/Rover" "release/Rover-$runtime"
+            fi
+          done
+
+      - name: Create release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create "$GITHUB_REF_NAME" release/* --generate-notes

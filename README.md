@@ -10,7 +10,7 @@ Ensure that you have dotnet 10 installed. Check by running `dotnet --version` in
 
 1. Clone the repository using your favorite `git` tool
 2. cd `path/to/rover-parser`
-3. `dotnet run`
+3. `dotnet run -- "{optional: string to parse}"`
 
 ## Approach
 
@@ -26,3 +26,41 @@ Finally, I wanted to explore the use of records as algebraic data types, switch 
 2. Edge case grammar needs more clarification, interpretation is literal
 3. The parser is treating whitespace as negligible
 4. Attempt to make the parser efficient by achieving o(n)
+
+## Requirements
+
+Using the technology of your choice, convert the following string: 
+
+`"(id, name, email, type(id, name, customFields(c1, c2, c3)), externalId)"`
+
+To this output: 
+```
+- id
+- name
+- email
+- type
+  - id
+  - name
+  - customFields
+    - c1
+    - c2
+    - c3
+- externalId
+``` 
+
+And also to this output:
+```
+- email
+- externalId
+- id
+- name
+- type
+  - customFields
+    - c1
+    - c2
+    - c3
+  - id
+  - name
+```
+
+Please send access to the source and a runnable copy of your app.
